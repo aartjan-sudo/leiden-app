@@ -51,7 +51,7 @@
   "lng": 4.49135,
   "wiki": "https://nl.wikipedia.org/wiki/Witte_Steen",
   "text": "Even kijken waar je loopt. Op de Visbrug ligt in de bestrating de Witte Steen. Die markeerde de grens tussen de parochies van Sint Pancras, de Hooglandse Kerk, en Sint Pieter, de Pieterskerk. De steen gaf ook de grens aan van het rechtsgebied van de burggraaf in de Burcht. Leiden had drie van zulke stenen: de Witte, de Rode en de Blauwe. Volgens één verklaring was de witte van de graaf, de rode van de geestelijkheid en de blauwe van de stad zelf. Die Blauwe Steen kom je straks tegen in de Breestraat.",
-  "dur": 36,
+  "dur": 37,
   "audio": "audio/witte.mp3"
  },
  {
@@ -62,7 +62,7 @@
   "lng": 4.49056,
   "wiki": "https://nl.wikipedia.org/wiki/Waag_(Leiden)",
   "text": "Dit is de Waag aan de Aalmarkt. Al sinds 1455 stond hier een houten waaggebouw, op de plek waar de Oude Rijn, de Nieuwe Rijn en de Mare samenkomen. Rond 1657 werd dit stenen gebouw neergezet, met een boterhuis erbij, naar ontwerp van Pieter Post, dezelfde architect die meewerkte aan het Mauritshuis in Den Haag. Hier werden goederen officieel gewogen. Elk jaar op 3 oktober speelt de Waag een hoofdrol. Dan worden hier haring en wittebrood uitgedeeld, ter herinnering aan 3 oktober 1574. Toen voeren de Watergeuzen na een maandenlang Spaans beleg de stad binnen en deelden ze haring en wit brood uit aan de uitgehongerde Leidenaren. In het verlaten Spaanse kamp werd een pan met hutspot gevonden; daarom eten Leidenaren op 3 oktober nog altijd hutspot. Tegenwoordig zit er een restaurant in, prima voor iets warms tussendoor.",
-  "dur": 61,
+  "dur": 62,
   "audio": "audio/waag.mp3"
  },
  {
@@ -127,9 +127,53 @@
   "lat": 52.1573,
   "lng": 4.4869,
   "wiki": "https://nl.wikipedia.org/wiki/Jan_Pesijnhof",
-  "text": "Achter deze poort aan de Kloksteeg ligt het Jean Pesijnshofje, met twaalf kleine huisjes rond een binnenplaats. Het werd gesticht door Marie de Lannoy, de weduwe van de koopman Jean Pesijn. Zij kwam uit Rijsel, het huidige Lille, en bepaalde in haar testament dat oudere leden van de Waalse kerk hier mochten wonen. Op deze plek woonden eerder de Pilgrim Fathers, in wevershuisjes achter de Kloksteeg. Zij woonden elf jaar in Leiden, van 1609 tot 1620. Leiden telt maar liefst vijfendertig hofjes. Hofjes zijn vaak toegankelijk, maar het blijven woonplekken: loop er dus rustig en zachtjes in.",
-  "dur": 44,
+  "text": "Achter deze poort aan de Kloksteeg ligt het Jean Pesijnshofje, met twaalf kleine huisjes rond een binnenplaats. Het werd gesticht door Marie de Lannoy, de weduwe van de koopman Jean Pesijn. Zij kwam uit Rijsel, het huidige Lille, en bepaalde in haar testament dat oudere leden van de Waalse kerk hier mochten wonen. Op deze plek woonden eerder de Pilgrim Fathers, in wevershuisjes achter de Kloksteeg. Zij woonden elf jaar in Leiden, van 1609 tot 1620. En dan begint een zeemansverhaal. Minder dan de helft van de groep voer in 1620 vanuit Delfshaven met het schip de Speedwell naar Southampton. Daar sloten ze zich aan bij een grotere groep geloofsgenoten, en samen staken ze met de Mayflower de Atlantische Oceaan over. In Amerika stichtten ze de Plymouth-kolonie. Een plaquette aan de muur van de Pieterskerk herinnert er nog aan. Leiden telt maar liefst vijfendertig hofjes. Ze zijn vaak toegankelijk, maar het blijven woonplekken: loop er dus rustig en zachtjes in.",
+  "dur": 73,
   "audio": "audio/pesijn.mp3"
+ },
+ {
+  "id": "siebold",
+  "kind": "onderweg",
+  "name": "SieboldHuis: Leiden en Japan",
+  "lat": 52.1588,
+  "lng": 4.4856,
+  "wiki": "https://nl.wikipedia.org/wiki/Japanmuseum_SieboldHuis",
+  "text": "Aan het Rapenburg nummer 19 staat het SieboldHuis, en daarachter zit een groot maritiem verhaal. Philipp Franz von Siebold was majoor-chirurgijn op Dejima, het kunstmatige eilandje in de haven van Nagasaki. Eeuwenlang waren de Nederlanders de enigen die daar met Japan handel mochten drijven. De Vereenigde Oostindische Compagnie begon in 1609 met handel in Japan, en in 1640 verhuisde het kantoor naar Dejima. Von Siebold verzamelde tussen 1823 en 1829 duizenden voorwerpen en nam zo'n zevenhonderd plantensoorten mee naar Nederland. Dankzij hem en de Nederlandse handel kent het Japans nog altijd Nederlandse leenwoorden, zoals teresukoppu, voor telescoop. Een minder romantisch souvenir: de Japanse duizendknoop. Zijn kwekerij in Leiden is waarschijnlijk de bron van bijna alle Japanse duizendknopen in Europa. En nog een plant met een Leids zeeverhaal: in 1593 plantte Carolus Clusius in de Hortus, een paar honderd meter verderop, de eerste gedocumenteerde tulpen. De bollen kwamen uit het Ottomaanse Rijk. Zo begon hier de Nederlandse tulpengekte.",
+  "dur": 80,
+  "audio": "audio/siebold.mp3"
+ },
+ {
+  "id": "minerva",
+  "kind": "onderweg",
+  "name": "Studentenstad Leiden",
+  "lat": 52.1593,
+  "lng": 4.4868,
+  "wiki": "https://nl.wikipedia.org/wiki/Universiteit_Leiden",
+  "text": "Je loopt door de Breestraat, het hart van het Leidse studentenleven. Op nummer 50 staat de sociëteit van studentenvereniging Minerva. Minerva claimt de oudste nog bestaande studentensociëteit van Nederland te zijn, opgericht in 1814. Studenten waren er al veel langer. Tussen 1575 en 1812 studeerden alleen al meer dan zestigduizend jongens in Leiden, later ook koningin Juliana, koningin Beatrix en koning Willem-Alexander. In de zeventiende en achttiende eeuw woonden studenten op kamers bij een hospita en aten ze voor weinig geld in de mensa. De universiteit regelde dansles, paardrijles en schermles, maar toneelspelen was verboden: dat vond men zedeloos en slecht voor de studie. Verenigingen waren ook verboden. Al in 1581 vroegen studenten toestemming voor eigen gezelschappen per streek, de nationes. Die werd geweigerd, en ze richtten ze gewoon toch op. Later ontgroenden ouderejaars de nieuwe studenten, en daarbij gold een harde regel: alle drank en tabak werd door de groenen betaald. En het studentenlied Io Vivat, dat je nog altijd hoort, kreeg zijn definitieve vorm hier in Leiden.",
+  "dur": 85,
+  "audio": "audio/minerva.mp3"
+ },
+ {
+  "id": "timmerwerf",
+  "kind": "onderweg",
+  "name": "Galgewater: Leiden aan het water",
+  "lat": 52.16035,
+  "lng": 4.4852,
+  "wiki": "https://nl.wikipedia.org/wiki/Stadstimmerwerf_(Leiden)",
+  "text": "Dit is het Galgewater, een deel van de Oude Rijn, die van hier nog naar de Noordzee stroomt. Kijk naar de oude schepen aan de kade: dit is de historische haven van Leiden, met ligplaatsen voor vroegere vrachtschepen van voor 1940, van achttien tot zesentwintig meter lang. Het statige gebouw met de poort is de Stadstimmerwerf uit 1612. Hier konden de grootste schepen worden geladen en gelost. Leiden was een echte waterstad. In 1638 werd de Trekvliet gegraven voor trekschuiten naar Delft en Den Haag: boten die door een paard vanaf het jaagpad werden voortgetrokken. In 1891 werd die vaart doorgetrokken tot hier, zodat de grote scheepvaart voortaan om het centrum heen kon varen.",
+  "dur": 50,
+  "audio": "audio/timmerwerf.mp3"
+ },
+ {
+  "id": "water",
+  "kind": "onderweg",
+  "name": "Het water dat Leiden redde",
+  "lat": 52.1582,
+  "lng": 4.4928,
+  "wiki": "https://nl.wikipedia.org/wiki/Beleg_van_Leiden_(1573-1574)",
+  "text": "Hier, waar de Oude en de Nieuwe Rijn samenkomen, past het grootste waterverhaal van Leiden. In 1574 werd de stad maandenlang belegerd door het Spaanse leger. Willem van Oranje koos een radicaal plan: hij liet de dijken van de Maas en de Hollandse IJssel doorsteken, en honderden polderdijken, om het zuiden van Holland onder water te zetten. Daarna werd een vloot van gewapende platbodems samengesteld, bemand met watergeuzen en huurlingen, onder leiding van admiraal Lodewijk van Boisot. Maar het water steeg te traag. Pas na een storm op 29 september kwam het water hoog genoeg en konden de schepen langzaam naar de stad varen. In de nacht van 2 op 3 oktober verliet het Spaanse leger zijn laatste schans bij Lammen. Leiden was ontzet. De watergeuzen voeren via de Vliet de stad binnen en deelden haring en wittebrood uit. Een jaar later kreeg Leiden als beloning zijn universiteit.",
+  "dur": 64,
+  "audio": "audio/water.mp3"
  },
  {
   "id": "rapen",
