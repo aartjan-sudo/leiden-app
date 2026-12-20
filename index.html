@@ -67,7 +67,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:1
 </main>
 <nav>
   <button data-v="plan" class="on"><span>🗺️</span>Programma</button>
-  <button data-v="eten"><span>🍽️</span>Eten &amp; poolen</button>
+  <button data-v="eten"><span>🍽️</span>Eten &amp; winkels</button>
   <button data-v="info"><span>🏨</span>Hotel</button>
 </nav>
 <div id="toast"></div>
@@ -83,6 +83,11 @@ const DINERS={
 const POOL=[
   {id:'church',name:'Poolcafé The Church',lat:52.15708,lng:4.49437,addr:'Nieuwstraat 45',tel:'+31715145335',telTxt:'071 514 5335',open:'Ma 18:00–01:00',tip:'Vier pooltafels in een voormalige katholieke kerk. Klein, dus bel om een tafel te reserveren.'},
   {id:'leven',name:'Poolcafé Het Levendaal',lat:52.155,lng:4.49982,addr:'Levendaal 152',tel:'+31715145635',telTxt:'071 514 5635',open:'Ma 14:00–23:30',tip:'Plan B: veel tafels. Tot 18:00 betaal je alleen je drankjes, geen tafelhuur.'}
+];
+const SHOPS=[
+  {id:'bas',name:'Bas de Wit',kitchen:'Herenmode',lat:52.15879,lng:4.49168,addr:'Nieuwe Rijn 11',tel:'+31713627182',telTxt:'071 362 7182',open:'Ma 12:00–18:00',tip:'Breed aanbod merkkleding in het hogere segment; vaak geroemd om goede, geduldige hulp. Ligt aan de route bij de Koornbrug.'},
+  {id:'bert',name:'Bert Schrier Herenmode',kitchen:'Herenmode',lat:52.15651,lng:4.49287,addr:'Breestraat 152',tel:'+31715132741',telTxt:'071 513 2741',open:'Ma 21 dec 11:00–18:00 (afwijkende tijden)',tip:'Klassieke herenzaak met vriendelijke, persoonlijke service; ook overhemden en jasjes in verschillende lengtes.'},
+  {id:'gents',name:'GENTS Leiden',kitchen:'Herenmode',lat:52.16014,lng:4.49254,addr:'Haarlemmerstraat 149',tel:'+31717505727',telTxt:'071 750 5727',open:'Ma 12:00–18:00',tip:'Goede prijs-kwaliteit, moderne herenkleding en schoenen; vlak bij het hotel.'}
 ];
 const ROOS={id:'roos',name:'ROOS – Taste & Smile',lat:52.15735,lng:4.4923,addr:'Botermarkt 12',tel:'+31717851294',telTxt:'071 785 1294',open:'Dagelijks 08:00–18:00',tip:'Huisgemaakte granola, biologische eitjes, french toast, worteltaart. Vaak druk: ga op tijd.'};
 
@@ -104,7 +109,8 @@ function program(){
    {id:'pesijn',time:'15:05',name:'Jean Pesijnshofje',lat:52.1573,lng:4.4869,weetje:'Hofje uit 1683, gesticht voor Waalse weduwen. Staat op de plek van het huis van Pilgrim-predikant John Robinson.'},
    {id:'rapen',time:'15:20',name:'Rapenburg & Academiegebouw',lat:52.1567,lng:4.4846,weetje:'De deftigste gracht van Leiden. De universiteit kreeg Leiden in 1575 als beloning voor het doorstaan van het beleg. Let op de muurgedichten.'},
    {id:'valk',time:'16:05',name:'Molen De Valk',lat:52.1618,lng:4.4881,weetje:'Stellingmolen uit 1743, 29 meter hoog. Bij schemer prachtig. Op maandag dicht, dus van buiten bekijken.'},
-   {...HOTEL,id:'checkin',time:'16:30',title:'Inchecken',note:'Ruim op tijd voor 19:00. Geen lift: vraag eventueel een kamer beneden.'},
+   {id:'mare',time:'16:15',name:'Marekerk',lat:52.16202,lng:4.49075,weetje:'Gebouwd 1639–1649 naar ontwerp van Arent van \'s-Gravesande: de eerste kerk die in Leiden voor de protestantse eredienst werd gebouwd, met een achthoekige plattegrond en koepel. Op maandag dicht.'},
+   {...HOTEL,id:'checkin',time:'16:40',title:'Inchecken',note:'Ruim op tijd voor 19:00. Geen lift: vraag eventueel een kamer beneden.'},
    {...d,time:'18:30',title:'Diner: '+d.name+' ('+d.kitchen+')',note:d.tip},
    {...POOL[0],time:'21:00',title:'Poolen: The Church',note:POOL[0].tip},
    {day:'Dinsdag 22 december'},
@@ -124,7 +130,7 @@ function drawMap(){
   s.forEach(p=>{const key=p.lat+','+p.lng;if(seen.has(key))return;seen.add(key);n++;
     const isHotel=p.lat===HOTEL.lat;const c=isHotel?'#0b2a4a':done.has(p.id)?'#9aa7b3':'#f05a4f';
     L.marker([p.lat,p.lng],{icon:pin(c,isHotel?'H':n)}).bindPopup(`<b>${esc(p.title||p.name)}</b><br>${esc(p.time)}`).addTo(markers)});
-  line=L.polyline(s.slice(0,13).map(p=>[p.lat,p.lng]),{color:'#1fb5a8',weight:3,dashArray:'6 6'}).addTo(map);
+  line=L.polyline(s.slice(0,14).map(p=>[p.lat,p.lng]),{color:'#1fb5a8',weight:3,dashArray:'6 6'}).addTo(map);
 }
 function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const nav=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
@@ -158,6 +164,7 @@ function renderEten(){
   document.getElementById('v-eten').innerHTML=`<div class="day">Diner maandag: kies er één</div>`+
    Object.values(DINERS).map(d=>placeCard(d,`<button class="btn ${diner===d.id?'sel':'coral'}" data-diner="${d.id}">${diner===d.id?'✓ Gekozen':'Kies dit'}</button>`)).join('')+
    `<div class="day">Poolen</div>`+POOL.map(p=>placeCard(p)).join('')+
+   `<div class="day">Herentrui kopen (winkels sluiten om 18:00)</div>`+SHOPS.map(p=>placeCard(p)).join('')+
    `<div class="day">Ontbijt dinsdag</div>`+placeCard(ROOS)+
    `<div class="card"><p>Alternatief: ontbijtbuffet in het hotel (08:30–10:30). Reserveren kan tot <b>20:00</b> de avond ervoor.</p></div>`;
 }
