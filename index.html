@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leiden 21–22 dec</title>
+<meta name="theme-color" content="#0b2a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a4a;--coral:#f05a4f;--turq:#1fb5a8;--bg:#f4f7fa;--card:#fff;--ink:#14212e;--mute:#5b6b7a;--line:#dde4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#07182a;--card:#0f2740;--ink:#eef3f7;--mute:#9fb1c2;--line:#1e3a57}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Lato,sans-serif;margin:0;line-height:1.1}
+a{color:inherit}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header h1{font-size:26px;font-weight:900}
+header p{margin:2px 0 0;opacity:.8;font-size:14px}
+#next{background:var(--coral);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center}
+#arrow{width:46px;height:46px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:26px;transition:transform .4s}
+#next b{display:block;font-size:17px}
+#next small{opacity:.9}
+#map{height:42vh;min-height:260px}
+main{padding:12px;max-width:760px;margin:auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.stop{display:grid;grid-template-columns:52px 1fr;gap:10px}
+.time{font-weight:700;color:var(--turq);font-size:14px}
+.stop h3{font-size:17px}
+.stop.done h3{text-decoration:line-through;opacity:.6}
+.stop p{margin:4px 0;color:var(--mute);font-size:14px}
+.weetje{font-size:14px;background:rgba(31,181,168,.12);border-radius:8px;padding:6px 8px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{border:0;border-radius:10px;padding:10px 12px;font:600 14px Inter,sans-serif;background:var(--navy);color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.coral{background:var(--coral)}
+.btn.sel{background:var(--turq)}
+.dist{font-size:13px;color:var(--mute)}
+.day{font:900 13px Lato,sans-serif;color:var(--coral);margin:16px 4px 8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:999}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 13px Inter,sans-serif;padding:10px 0;min-height:56px}
+nav button.on{color:var(--coral)}
+nav button span{display:block;font-size:20px}
+#toast{position:fixed;left:12px;right:12px;bottom:90px;background:var(--navy);color:#fff;padding:14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);transform:translateY(160%);transition:transform .3s;z-index:1000}
+#toast.on{transform:none}
+#gpsbar{font-size:13px;padding:6px 16px;background:var(--card);border-bottom:1px solid var(--line);color:var(--mute)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Leiden binnen de singels</h1>
+  <p>Ma 21 – di 22 december · Hotel Breathe, Herengracht 50</p>
+</header>
+<div id="next"><div id="arrow">➤</div><div><b id="nextName">Volgende stop</b><small id="nextInfo">GPS starten…</small></div></div>
+<div id="gpsbar">📍 <span id="gpsTxt">Locatie wordt opgevraagd — sta toegang toe als je telefoon erom vraagt.</span></div>
+<div id="map"></div>
+<main>
+  <section id="v-plan" class="view on"></section>
+  <section id="v-eten" class="view"></section>
+  <section id="v-info" class="view"></section>
+</main>
+<nav>
+  <button data-v="plan" class="on"><span>🗺️</span>Programma</button>
+  <button data-v="eten"><span>🍽️</span>Eten &amp; poolen</button>
+  <button data-v="info"><span>🏨</span>Hotel</button>
+</nav>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const HOTEL={id:'hotel',name:'Hotel Breathe',lat:52.15905,lng:4.49865,tel:'+31712032148',telTxt:'071 20 32 148',addr:'Herengracht 50, Leiden'};
+const DINERS={
+  prent:{id:'prent',name:'Het Prentenkabinet',kitchen:'Frans',lat:52.15724,lng:4.48751,addr:'Kloksteeg 25',tel:'+31715126666',telTxt:'071 512 6666',open:'Ma–za 17:00–23:00',price:'€€€ · verrassingsmenu ± €49 (3 gangen), à la carte hoofdgerecht €30–37',tip:'Eeuwenoud pand naast de Pieterskerk. Neem het verrassingsmenu met wijnarrangement; vraag bij reserveren naar de actuele prijs.'},
+  frat:{id:'frat',name:'Fratelli',kitchen:'Italiaans',lat:52.16055,lng:4.49132,addr:'Lange Mare 112',tel:'+31715130269',telTxt:'071 513 0269',open:'Dagelijks 17:00–22:00',price:'€€ · pizza en verse pasta',tip:'Gezellig en vaak vol, dus reserveer. Gasten prijzen de pizza en de tagliatelle van de chef.'}
+};
+const POOL=[
+  {id:'church',name:'Poolcafé The Church',lat:52.15708,lng:4.49437,addr:'Nieuwstraat 45',tel:'+31715145335',telTxt:'071 514 5335',open:'Ma 18:00–01:00',tip:'Vier pooltafels in een voormalige katholieke kerk. Klein, dus bel om een tafel te reserveren.'},
+  {id:'leven',name:'Poolcafé Het Levendaal',lat:52.155,lng:4.49982,addr:'Levendaal 152',tel:'+31715145635',telTxt:'071 514 5635',open:'Ma 14:00–23:30',tip:'Plan B: veel tafels. Tot 18:00 betaal je alleen je drankjes, geen tafelhuur.'}
+];
+const ROOS={id:'roos',name:'ROOS – Taste & Smile',lat:52.15735,lng:4.4923,addr:'Botermarkt 12',tel:'+31717851294',telTxt:'071 785 1294',open:'Dagelijks 08:00–18:00',tip:'Huisgemaakte granola, biologische eitjes, french toast, worteltaart. Vaak druk: ga op tijd.'};
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('leiden.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('leiden.'+k,JSON.stringify(v))}catch(e){}}};
+let diner=store.get('diner','prent');
+let done=new Set(store.get('done',[]));
+
+function program(){
+  const d=DINERS[diner];
+  return [
+   {day:'Maandag 21 december'},
+   {...HOTEL,time:'13:00',title:'Aankomst: bagage afgeven',note:'Inchecken kan pas van 15:00 tot 19:00. Bagage mag je eerder al achterlaten.'},
+   {id:'hoog',time:'13:15',name:'Hooglandse Kerk',lat:52.1584,lng:4.4962,weetje:'Laatgotische kerk uit de 14e–16e eeuw. Het schip is nooit zo hoog geworden als het koor: het geld raakte op.'},
+   {id:'burcht',time:'13:30',name:'Burcht van Leiden',lat:52.15868,lng:4.49335,weetje:'Een 11e-eeuwse vluchtheuvel. Loop over de ringmuur: gratis, en het mooiste uitzicht over de daken.'},
+   {id:'koorn',time:'13:55',name:'Koornbrug & Botermarkt',lat:52.15765,lng:4.49205,weetje:'De Koornbrug is overdekt omdat hier vroeger graan werd verhandeld, droog onder het dak.'},
+   {id:'waag',time:'14:15',name:'De Waag (Aalmarkt)',lat:52.15936,lng:4.49046,weetje:'Ontworpen door Pieter Post (1658). Hier werden koopwaren gewogen. Nu restaurant WAAG: goed voor iets warms.'},
+   {id:'stadhuis',time:'14:35',name:'Stadhuis aan de Breestraat',lat:52.1579,lng:4.4904,weetje:'De renaissancegevel overleefde de grote brand van 1929. Zoek het chronogram over het ontzet van 1574.'},
+   {id:'pieter',time:'14:50',name:'Pieterskerkhof',lat:52.15762,lng:4.48781,weetje:'Het oudste deel van Leiden. Hier kerkten de Pilgrim Fathers voordat ze in 1620 naar Amerika vertrokken. De kerk zelf is op maandag dicht.'},
+   {id:'pesijn',time:'15:05',name:'Jean Pesijnshofje',lat:52.1573,lng:4.4869,weetje:'Hofje uit 1683, gesticht voor Waalse weduwen. Staat op de plek van het huis van Pilgrim-predikant John Robinson.'},
+   {id:'rapen',time:'15:20',name:'Rapenburg & Academiegebouw',lat:52.1567,lng:4.4846,weetje:'De deftigste gracht van Leiden. De universiteit kreeg Leiden in 1575 als beloning voor het doorstaan van het beleg. Let op de muurgedichten.'},
+   {id:'valk',time:'16:05',name:'Molen De Valk',lat:52.1618,lng:4.4881,weetje:'Stellingmolen uit 1743, 29 meter hoog. Bij schemer prachtig. Op maandag dicht, dus van buiten bekijken.'},
+   {...HOTEL,id:'checkin',time:'16:30',title:'Inchecken',note:'Ruim op tijd voor 19:00. Geen lift: vraag eventueel een kamer beneden.'},
+   {...d,time:'18:30',title:'Diner: '+d.name+' ('+d.kitchen+')',note:d.tip},
+   {...POOL[0],time:'21:00',title:'Poolen: The Church',note:POOL[0].tip},
+   {day:'Dinsdag 22 december'},
+   {...ROOS,time:'09:00',title:'Ontbijt bij ROOS',note:ROOS.tip},
+   {...HOTEL,id:'checkout',time:'12:00',title:'Uitchecken',note:'Gratis late check-out tot 12:00. Bagage kan bij de receptie blijven.'}
+  ];
+}
+const stops=()=>program().filter(s=>!s.day);
+
+const map=L.map('map',{zoomControl:false}).setView([52.1585,4.4915],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const markers=L.layerGroup().addTo(map);let line;
+function pin(color,label){return L.divIcon({className:'',html:`<div style="background:${color};color:#fff;border:2px solid #fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font:700 13px Inter;box-shadow:0 2px 6px rgba(0,0,0,.35)">${label}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}
+function drawMap(){
+  markers.clearLayers();if(line)line.remove();
+  const s=stops();const seen=new Set();let n=0;
+  s.forEach(p=>{const key=p.lat+','+p.lng;if(seen.has(key))return;seen.add(key);n++;
+    const isHotel=p.lat===HOTEL.lat;const c=isHotel?'#0b2a4a':done.has(p.id)?'#9aa7b3':'#f05a4f';
+    L.marker([p.lat,p.lng],{icon:pin(c,isHotel?'H':n)}).bindPopup(`<b>${esc(p.title||p.name)}</b><br>${esc(p.time)}`).addTo(markers)});
+  line=L.polyline(s.slice(0,13).map(p=>[p.lat,p.lng]),{color:'#1fb5a8',weight:3,dashArray:'6 6'}).addTo(map);
+}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const nav=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
+
+let here=null;
+function dist(a,b){const R=6371e3,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t,x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function bearing(a,b){const t=Math.PI/180,y=Math.sin((b.lng-a.lng)*t)*Math.cos(b.lat*t),x=Math.cos(a.lat*t)*Math.sin(b.lat*t)-Math.sin(a.lat*t)*Math.cos(b.lat*t)*Math.cos((b.lng-a.lng)*t);return (Math.atan2(y,x)/t+360)%360}
+const fmt=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const mins=m=>Math.max(1,Math.round(m/75))+' min lopen';
+
+function renderPlan(){
+  document.getElementById('v-plan').innerHTML=program().map(p=>p.day?`<div class="day">${esc(p.day)}</div>`:`
+   <div class="card stop ${done.has(p.id)?'done':''}" id="s-${p.id}">
+    <div class="time">${esc(p.time)}</div>
+    <div><h3>${esc(p.title||p.name)}</h3>
+     ${p.weetje?`<div class="weetje">💡 ${esc(p.weetje)}</div>`:''}
+     ${p.note?`<p>${esc(p.note)}</p>`:''}
+     <div class="dist" data-d="${p.id}"></div>
+     <div class="btns">
+      <a class="btn" href="${nav(p)}" target="_blank" rel="noopener">🧭 Navigeer</a>
+      ${p.tel?`<a class="btn alt" href="tel:${p.tel}">📞 ${esc(p.telTxt)}</a>`:''}
+      <button class="btn alt" data-toggle="${p.id}">${done.has(p.id)?'↩︎ Niet gezien':'✓ Gezien'}</button>
+      <button class="btn alt" data-zoom="${p.lat},${p.lng}">📍 Kaart</button>
+     </div></div></div>`).join('');
+  updateNext();
+}
+function placeCard(p,extra=''){return `<div class="card"><h3>${esc(p.name)}${p.kitchen?' · '+esc(p.kitchen):''}</h3>
+  <p>${esc(p.addr)} · ${esc(p.open)}</p>${p.price?`<p>${esc(p.price)}</p>`:''}<p>${esc(p.tip)}</p>
+  <div class="btns">${extra}<a class="btn" href="${nav(p)}" target="_blank" rel="noopener">🧭 Navigeer</a><a class="btn alt" href="tel:${p.tel}">📞 ${esc(p.telTxt)}</a></div></div>`}
+function renderEten(){
+  document.getElementById('v-eten').innerHTML=`<div class="day">Diner maandag: kies er één</div>`+
+   Object.values(DINERS).map(d=>placeCard(d,`<button class="btn ${diner===d.id?'sel':'coral'}" data-diner="${d.id}">${diner===d.id?'✓ Gekozen':'Kies dit'}</button>`)).join('')+
+   `<div class="day">Poolen</div>`+POOL.map(p=>placeCard(p)).join('')+
+   `<div class="day">Ontbijt dinsdag</div>`+placeCard(ROOS)+
+   `<div class="card"><p>Alternatief: ontbijtbuffet in het hotel (08:30–10:30). Reserveren kan tot <b>20:00</b> de avond ervoor.</p></div>`;
+}
+function renderInfo(){
+  document.getElementById('v-info').innerHTML=`<div class="card"><h3>Hotel Breathe</h3><dl>
+   <dt>Adres</dt><dd>Herengracht 50, Leiden</dd><dt>Verblijf</dt><dd>21 → 22 december</dd>
+   <dt>Inchecken</dt><dd>15:00–19:00 (bagage eerder afgeven kan)</dd><dt>Na 20:30</dt><dd>Eerst bellen voor een digitale sleutel</dd>
+   <dt>Uitchecken</dt><dd>Gratis tot 12:00, bagage mag blijven</dd><dt>Lift</dt><dd>Nee; vraag zo nodig een kamer beneden</dd>
+   <dt>Ontbijt</dt><dd>08:30–10:30, reserveren tot 20:00 de avond ervoor</dd>
+   <dt>Parkeren</dt><dd>Straat €34,50/24 u · Garage Haarlemmerstraat €22/dag · De Meelfabriek €21/dag</dd></dl>
+   <div class="btns"><a class="btn coral" href="${nav(HOTEL)}" target="_blank" rel="noopener">🏨 Terug naar hotel</a><a class="btn alt" href="tel:${HOTEL.tel}">📞 ${HOTEL.telTxt}</a></div></div>
+   <div class="card"><p>De app vinkt een stop automatisch af als je binnen 50 meter bent. Afvinken wordt op deze telefoon onthouden.</p>
+   <div class="btns"><button class="btn alt" id="reset">Alle vinkjes wissen</button></div></div>`;
+}
+function nextStop(){return stops().find(p=>!done.has(p.id))}
+function updateNext(){
+  const n=nextStop();const nm=document.getElementById('nextName'),inf=document.getElementById('nextInfo'),ar=document.getElementById('arrow');
+  if(!n){nm.textContent='Alles gezien!';inf.textContent='Fijne terugreis.';return}
+  nm.textContent=(n.time?n.time+' · ':'')+(n.title||n.name);
+  if(here){const d=dist(here,n);inf.textContent=`Nog ${fmt(d)} · ${mins(d)}`;ar.style.transform=`rotate(${bearing(here,n)-90}deg)`;}
+  else inf.textContent='Wacht op GPS…';
+  if(here)document.querySelectorAll('[data-d]').forEach(e=>{const p=stops().find(s=>s.id===e.dataset.d);if(p)e.textContent='📏 '+fmt(dist(here,p))+' van je af'});
+}
+function toast(html){const t=document.getElementById('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),7000)}
+function mark(id,on){on?done.add(id):done.delete(id);store.set('done',[...done]);renderPlan();drawMap()}
+
+let me,acc;
+function onPos(pos){
+  here={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  document.getElementById('gpsTxt').textContent=`GPS actief · nauwkeurigheid ±${Math.round(pos.coords.accuracy)} m`;
+  if(!me){me=L.circleMarker([here.lat,here.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2b7bff',fillOpacity:1}).addTo(map);acc=L.circle([here.lat,here.lng],{radius:pos.coords.accuracy,color:'#2b7bff',weight:1,fillOpacity:.1}).addTo(map)}
+  else{me.setLatLng([here.lat,here.lng]);acc.setLatLng([here.lat,here.lng]).setRadius(pos.coords.accuracy)}
+  const n=nextStop();
+  if(n&&dist(here,n)<50&&pos.coords.accuracy<60){mark(n.id,true);toast(`<b>✓ ${esc(n.title||n.name)}</b>${n.weetje?'<br>'+esc(n.weetje):''}`)}
+  updateNext();
+}
+function onErr(e){document.getElementById('gpsTxt').textContent=e.code===1?'Geen toegang tot locatie. Zet locatie aan voor deze site in Chrome (slotje in adresbalk).':'GPS tijdelijk niet beschikbaar…'}
+if('geolocation' in navigator)navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+else onErr({code:0});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));window.scrollTo(0,0)}
+  if(b.dataset.toggle)mark(b.dataset.toggle,!done.has(b.dataset.toggle));
+  if(b.dataset.zoom){const[a,c]=b.dataset.zoom.split(',');map.setView([+a,+c],17);window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.diner){diner=b.dataset.diner;store.set('diner',diner);renderEten();renderPlan();drawMap();toast('Diner: <b>'+esc(DINERS[diner].name)+'</b>. Vergeet niet te reserveren!')}
+  if(b.id==='reset'){done.clear();store.set('done',[]);renderPlan();drawMap();toast('Alle vinkjes gewist')}
+});
+document.getElementById('next').addEventListener('click',()=>{const n=nextStop();if(n)map.setView([n.lat,n.lng],17)});
+renderPlan();renderEten();renderInfo();drawMap();
+}
+</script>
+</body>
+</html>
