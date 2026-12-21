@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Leiden 21–22 dec</title>
 <meta name="theme-color" content="#0b2a4a">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=4">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -137,7 +138,10 @@ function program(){
    {...HOTEL,id:'checkout',time:'12:00',title:'Uitchecken',note:'Gratis late check-out tot 12:00. Bagage kan bij de receptie blijven.'}
   ];
 }
-const stops=()=>program().filter(s=>!s.day);
+let fixes=store.get('fixes',{});
+function fix(p){const f=fixes[p.id];return f?{...p,lat:f[0],lng:f[1]}:p}
+TOUR.forEach(t=>{const f=fixes[t.id];if(f){t.lat=f[0];t.lng=f[1]}});
+const stops=()=>program().filter(s=>!s.day).map(fix);
 
 const map=L.map('map',{zoomControl:false}).setView([52.1585,4.4915],15);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
@@ -168,7 +172,7 @@ function play(id){const t=TT[id];if(!t)return;cur=id;audio.src=t.audio;audio.pla
 audio.addEventListener('timeupdate',()=>{document.getElementById('pbar').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'});
 audio.addEventListener('ended',()=>{document.getElementById('pp').textContent='▶'});
 function renderPlan(){
-  document.getElementById('v-plan').innerHTML=program().map(p=>p.day?`<div class="day">${esc(p.day)}</div>`:`
+  document.getElementById('v-plan').innerHTML=program().map(p=>p.day?p:fix(p)).map(p=>p.day?`<div class="day">${esc(p.day)}</div>`:`
    <div class="card stop ${done.has(p.id)?'done':''}" id="s-${p.id}">
     <div class="time">${esc(p.time)}</div>
     <div><h3>${esc(p.title||p.name)}</h3>
@@ -180,6 +184,7 @@ function renderPlan(){
       ${p.tel?`<a class="btn alt" href="tel:${p.tel}">📞 ${esc(p.telTxt)}</a>`:''}
       <button class="btn alt" data-toggle="${p.id}">${done.has(p.id)?'↩︎ Niet gezien':'✓ Gezien'}</button>
       <button class="btn alt" data-zoom="${p.lat},${p.lng}">📍 Kaart</button>
+      <button class="btn alt" data-fixhere="${p.id}">🎯 Staat verkeerd: zet op mijn plek</button>
      </div></div></div>${(ONDERWEG[p.id]||[]).map(o=>{const t=TT[o];return `<div class="ond"><h4>🎧 Onderweg: ${esc(t.name)}</h4><small>${heard.has(o)?'✓ beluisterd · ':''}speelt vanzelf af als je erlangs loopt</small>${story(o,true)}</div>`}).join('')}`).join('');
   updateNext();
 }
@@ -239,6 +244,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.toggle)mark(b.dataset.toggle,!done.has(b.dataset.toggle));
   if(b.dataset.zoom){const[a,c]=b.dataset.zoom.split(',');map.setView([+a,+c],17);window.scrollTo({top:0,behavior:'smooth'})}
   if(b.dataset.diner){diner=b.dataset.diner;store.set('diner',diner);renderEten();renderPlan();drawMap();toast('Diner: <b>'+esc(DINERS[diner].name)+'</b>. Vergeet niet te reserveren!')}
+  if(b.dataset.fixhere){if(!here){toast('Nog geen GPS-positie. Wacht even en probeer opnieuw.');return}
+    fixes[b.dataset.fixhere]=[here.lat,here.lng];store.set('fixes',fixes);
+    if(b.dataset.fixhere==='hotel'){['checkin','checkout'].forEach(k=>fixes[k]=[here.lat,here.lng]);store.set('fixes',fixes)}
+    const t=TOUR.find(x=>x.id===b.dataset.fixhere);if(t){t.lat=here.lat;t.lng=here.lng}
+    renderPlan();drawMap();toast('📍 Plek aangepast naar waar je nu staat.')}
   if(b.dataset.play)play(b.dataset.play);
   if(b.id==='pp'){if(audio.paused){audio.play().catch(()=>{});b.textContent='⏸'}else{audio.pause();b.textContent='▶'}}
   if(b.id==='pclose'){audio.pause();document.getElementById('player').classList.remove('on')}
